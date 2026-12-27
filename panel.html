@@ -38,7 +38,7 @@ button.more:hover, #close:hover { color: inherit; background: var(--orca-accent,
 .group { margin-top: var(--v); }
 .group + .group, .extra { border-top: 1px solid var(--orca-border, #262626); margin-top: var(--v); padding-top: var(--v); }
 .model { font-weight: 600; margin-bottom: 4px; }
-.metric { display: grid; grid-template-columns: 4.1em 4.3em auto minmax(0, 1fr); align-items: baseline; column-gap: 4px; }
+.metric { display: grid; grid-template-columns: minmax(4.2em, 4.9em) 4.3em auto minmax(0, 1fr); align-items: baseline; column-gap: 4px; }
 .metric > :first-child, .metric strong { white-space: nowrap; }
 .metric strong { font-size: 16px; letter-spacing: -.025em; }
 .metric .empty { grid-column: 2 / -1; text-align: right; }
@@ -59,14 +59,7 @@ button.more:hover, #close:hover { color: inherit; background: var(--orca-accent,
 .error-card h3 { margin: 0 0 4px; font-size: 13.5px; }
 .error-card p { margin: 0; font-size: 12px; }
 .foot:not(:empty) { margin-top: var(--v); }
-.offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr)); gap: 5px; }
-.foot button { width: 100%; padding: 6px 4px; border: 1px solid var(--orca-border, #333); border-radius: 8px; background: var(--orca-secondary, #242424); font-weight: 550; }
-.foot button:hover:not(:disabled) { background: var(--orca-accent, #333); }
-.foot button:disabled { cursor: default; opacity: .55; }
-.foot button.go { background: var(--orca-primary, #ececec); color: var(--orca-primary-foreground, #111); border-color: transparent; }
-.foot p { margin: 4px 0 0; font-size: 12px; }
-.ask { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.ask p { grid-column: 1 / -1; margin: 0; font-size: var(--size); }
+.foot p { margin: 0; font-size: 12px; }
 dialog { width: min(440px, 94vw); max-width: 94vw; padding: 14px; color: inherit; background: var(--orca-background, #101010); border: 1px solid var(--orca-border, #444); border-radius: 13px; }
 dialog::backdrop { background: #000a; }
 dialog h2 { font-size: 16px; margin: 0; }
@@ -79,7 +72,7 @@ dialog article { padding-top: 10px; margin-top: 10px; border-top: 1px solid var(
 }
 @media (max-width: 434px) {
   .stamp, .date .day { display: none; }
-  .metric { grid-template-columns: 4.25em 4em auto minmax(0, 1fr); }
+  .metric { grid-template-columns: minmax(4.25em, 4.8em) 4em auto minmax(0, 1fr); }
   .metric strong { font-size: 14px; }
   .balance { font-size: 12px; }
   section { padding-inline: 9px; }
@@ -98,18 +91,15 @@ body.compact { --gap: 6px; --pad: 7px; --v: 5px; --track: 5px; --size: 12.5px; }
 body.tight { --gap: 4px; --pad: 4px; --v: 3px; --track: 4px; }
 .tight .budget, .tight .date .day, .tight .stamp { display: none; }
 .tight .metric strong { font-size: 14px; }
-.tight .foot button { padding: 4px; }
 .tight .extra { padding-top: 2px; }
 .tight .name { font-size: 14px; }
 .tight .end { margin-top: 3px; }
 .tight .model { margin-bottom: 0; }
 .tight .group + .group { padding-top: 1px; }
-.tight .ask p { font-size: 12px; }
 .tight .top { margin-bottom: 0; }
 .dense .group + .group .end, .dense .end .outage { display: none; }
 .dense .end { font-size: 12px; }
 .dense .heading { gap: 3px; }
-.dense .foot button { font-size: 12px; }
 .dense .bar { margin-top: 2px; }
 .dense .model { font-size: 12px; }
 .summary-only .end { display: none; }
@@ -117,11 +107,10 @@ body.tight { --gap: 4px; --pad: 4px; --v: 3px; --track: 4px; }
 .dense .extra { font-size: 11.5px; }
 @media (max-width: 305px) {
   .balance .word { display: none; }
-  .offers { grid-template-columns: repeat(auto-fit, minmax(min(116px, 100%), 1fr)); }
   .info { max-width: 39%; }
   .date { font-size: 11.5px; }
-  .metric { grid-template-columns: 4.25em 4em auto minmax(0, 1fr); }
-  .balance .word + span::before { content: 'Left '; }
+  .metric { grid-template-columns: minmax(4.25em, 4.8em) 4em auto minmax(0, 1fr); }
+  .balance .word + span::before { content: attr(data-left); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
@@ -136,11 +125,159 @@ body.tight { --gap: 4px; --pad: 4px; --v: 3px; --track: 4px; }
 <script>
 const ICONS = {"claude": "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z\" fill=\"#D97757\" fill-rule=\"nonzero\"/></svg>", "codex": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" fill-rule=\"evenodd\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z\"/></svg>", "antigravity": "<img alt=\"\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAABYlBMVEVHcEw5iPw2i/IziPztaDo3ifeJwGA6iPhkhug3ifjtVEg6ivgujO00h/8wivRztHQ0iftrgdLrhy41ifA0iPs+mMJNrp7rWEgwifjgryrcVmJ4wXDiUlmPeMCGxWK3w0FhprPZVmJato0pktxVjflCqKqjbqeLxWKQeL/opSZBp6z1Uj3Xuy01ifwwiPg1h/87if8wh/wvivRCiv4vi+8zktxNjPsvjek1ltEwj+Q5nMTwV0BDpK9Rg+hZifJ5e8tMq6C7ZHk+h/k2h/nOW2lXsJBAn7mGdrx1vG9dgd1Jh/SebZ3lU07meDlitoKuZo1kfszdWlOgvlBWk69wgttBhe/Ia14/iOTaZ01Cj87gpSxzfbOHdqeVcaxMh9O7uz90loxwiKFah77GelWfrVdToKGSe4uud2+kcIXlky6Sm22+qENyp37Mh0iHq2pfpo6tmVeuh2LSszGJhonJlkKWi3VeO12PAAAALXRSTlMARBro/o/8f/1lxVMt8q79vAf6/cv6i23YVBo4QcePmg6TzuC5S3QaM6re4bufpM1dAAADxklEQVRYhZ2X+T9iURTAXz2VVIQYxowxY4wxM7wShWwVSrIvlchStopR+P/n3O0t3tqcH933/d5zzj339sFxBjE40dOz3dbxwegbI/z09AEE221tsf9STJyC4IEIYh2t83+aTVEAht+t8l+aRPC4TVJoNYfBi4tms3b6+voIhjw2fG1JcAFRq9WwoJxv2wdB7GMrBcgE5e18Pr8fy7ZSxPgBRKVSe35+fmyUy2VsiMU+WU8A85UKCBpIcAKCbDZrOYURkkDlqfpcbSDDyUl+HxmspjB84HQ6nyCq1epbo3F3d0INVlNwyniIO2RYW0OGbkv8kNOZTnd1ddXr9cvLt5e3WzDEicHanRjGfB3zl5cvL7e39/fxeBwMFmvA/E79LwQIrmSGtX0rwzSUTqd3dtYBv7k5PLyCOEOGXWywUEP3MObXAUcCMBSvzs62qMFKDV0if4ji+rpYLIJhaxcbzPlxzK+uLi5ubBz2AS8z7MbXzGepX+L7+gqFAjLsIcM5TsL8Un9T8oVSqbS3t7dSTFGDqYDxCwtzc8DnmCGVOscGs4MckvjC3OzsbC6XWyqVNsFAFLs/zFog7Y/w+RwyLG1Khs9mLZDx8/PRaDSHFZugoAZjvlvOR6Mzvb29x8fHS0s4CWRInf80FIwp+RlqOMaGoxWkMG5Cv5Kfnp5KJpMJ0QCKlHETfsl5wKeQIJkARYYYQGHEj0j8DOGxAAyZDBja25HAqAlj8v0RHgqFiAAZlrHhyGXUAjUPIYiG5XZQGDWhT1F/iPKCMCk3tOs/rXbF/qGQz+9wu12dvDAZDCbCCSRACpuuwE3nj/C8h/3dFhCCwWA4HIlEkMGhK+iU56/4zI0F4Qwx6AogAbw/4t3KJRsxkBzsOrxXxqvOSm5wa9EQDjpAwHeqV11YgAyR7zqCUfEAfFrLAZZCJKJ9kHapgZoHZReLiHi01jmX2AC/doYu0aBdwyi7QSG9LvvENmiterUnQB50GsLaNTjEG6A/6zwzaBXJTlA9AlLYBGYYUa15WAJJfZ7jBphBvcsAK0BvzHB4BWRACtUKK4A34jnOzwzv9/GzBPQvOw67QA3vNvIyPmDMw2ERQTCsPMkA8NPoDdObISl8NAdFCh46gkZHyMImCEQh/7aX8gPmPLxbzCBl20l+RKwUwIpACrFfbsZr31JVeAVqoJfGy34E9F/bd+GhBgEPg53xGs+YXriYAU0NT/PXeUW0w8EM3Zyr9f3lOTg4fqq1+lm4icDHEd7kBmiFF58mz9n40IDL2r8yqiQCvN/+D+aPcPZ+RgT3AAAAAElFTkSuQmCC\">"}
 const NAMES = { codex: 'Codex', claude: 'Claude', antigravity: 'Antigravity' }
-const KINDS = { codex: 'Use 1 reset', session: 'Reset 5 h', weekly: 'Reset week', fable: 'Reset Fable', full: 'Reset all' }
+const DAY_KEYS = ['daySun', 'dayMon', 'dayTue', 'dayWed', 'dayThu', 'dayFri', 'daySat']
+const FALLBACK_MESSAGES = {
+  panelTitle: 'Rate Limits & Resets',
+  topElapsed: 'Elapsed time',
+  statusLoading: 'Reading rate limits…',
+  refreshAria: 'Refresh now',
+  closeDetailsAria: 'Close details',
+  groupGemini: 'Gemini',
+  groupClaudeGpt: 'Claude & GPT',
+  daySun: 'Sun',
+  dayMon: 'Mon',
+  dayTue: 'Tue',
+  dayWed: 'Wed',
+  dayThu: 'Thu',
+  dayFri: 'Fri',
+  daySat: 'Sat',
+  today: 'today',
+  tomorrow: 'tomorrow',
+  dayNumber: '{day} {date}',
+  whenDateTime: '{day}, {hour}',
+  lessThanMin: 'less than 1 min',
+  inLessThanMin: 'in less than 1 min',
+  spanDays: '{d} d',
+  spanDaysHours: '{d} d {h} h',
+  spanHours: '{h} h',
+  spanHoursMin: '{h} h {m} min',
+  spanMin: '{m} min',
+  labelFableWeekly: 'Fable · weekly',
+  labelMonthly: 'Month',
+  labelWeekly: 'Weekly',
+  labelFiveHours: '5 h',
+  usedPct: '{pct}% used',
+  timeElapsedPct: '{pct}% of time elapsed',
+  noRenewalDate: 'No renewal date',
+  renewalPending: 'Renewal pending confirmation',
+  resetsAtIn: 'Resets {when} · in {span}',
+  checkingRenewal: 'Checking renewal…',
+  noData: 'No data',
+  unused: 'Unused',
+  leftPrefix: 'Left ',
+  exhausted: 'Exhausted',
+  recordedAt: 'Recorded {when}',
+  resetsWord: 'Resets',
+  inSpan: 'in {span}',
+  noDate: 'No date',
+  forecastPending: 'Forecast pending confirmation',
+  forecastOutMain: 'Would run out {when}',
+  forecastOutGap: '{span} without quota',
+  forecastOutShort: 'Would run out {when}',
+  forecastPace: 'At this pace you would finish the week at {pace}%',
+  budgetDaily: 'To last · {daily}% of weekly quota per day',
+  creditsUnlimited: 'Unlimited',
+  creditsAmount: '{count} credits',
+  creditsOne: '{count} credit',
+  creditsFew: '{count} credits',
+  waitingForOrcaData: 'Waiting for data from Orca',
+  checkingShort: 'Checking…',
+  extraBalance: 'Extra balance',
+  extraBalanceTooltip: 'Extra credits are separate from manual resets',
+  noManualReset: 'No manual reset',
+  resetsUnconfirmed: 'Resets unconfirmed',
+  resetsZero: '0 resets',
+  resetOne: '{count} reset',
+  resetFew: '{count} resets',
+  resetOther: '{count} resets',
+  detailsTitle: '{name} · Details',
+  previousPeriod: 'Previous period',
+  recordedPair: '{used}% used · {left}% left',
+  readingAt: 'Reading {when}',
+  elapsedTimePct: 'Elapsed time · {pct}%',
+  nextExpiration: 'Next expiration · {when}',
+  claudeUnconfirmedNote: 'Orca has not confirmed the balance. If a reset is available, redeem it from Orca’s status bar.',
+  redeemInStatusBar: 'Redeem available resets from Orca’s status bar.',
+  extraBalanceValue: 'Extra balance · {value}',
+  extraBalanceDetail: 'Extra credits can cover additional usage once the included quota runs out. They do not reset your limits.',
+  nextAttemptAfter: 'Next attempt after {when}',
+  detailsFooterNote: 'The bar shows consumption and the tick marks elapsed time. Forecasts use the average pace since each period started.',
+  errorTitle: 'Unable to read rate limits',
+  errorFallback: 'Could not reach Orca right now. Retrying automatically…',
+  lastReadingTitle: 'Last reading for active limits',
+  nextExpirationTitle: 'Next expiration {when}',
+  cardDetailsAria: '{name} details',
+  askedToWaitUntil: '{name} asked to wait until {hour}',
+  dataFromAgo: 'Data from {span} ago',
+  noRecentReading: 'No recent reading',
+  statusDisconnected: 'Disconnected · Retrying…',
+  statusDisconnectedShort: 'Disconnected',
+  statusSomeStale: 'Some data is stale',
+  statusPaused: '{name} paused · {hour}',
+  statusAuto: 'Auto · {time}',
+  statusTitle: 'Orca check · {time}. Each card shows the timestamp of its own data.',
+  errTimedOut: 'Timed out waiting for Orca.',
+  errIncompleteReading: 'Incomplete reading received from Orca.',
+  errReadFailed: 'Could not read rate limits from Orca.',
+}
+let currentLocale = null
+let messages = FALLBACK_MESSAGES
 const main = document.querySelector('main'), statusLine = document.querySelector('#status'), refresh = document.querySelector('#refresh')
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-let cards = null, tag = null, failed = false, lastError = '', asking = null, using = null, notes = {}
+const keyLabel = document.querySelector('.top .key'), closeBtn = document.querySelector('#close')
+let cards = null, tag = null, failed = false, lastError = ''
 
+function clientLocales() {
+  const list = []
+  if (Array.isArray(navigator.languages)) list.push(...navigator.languages)
+  if (navigator.language) list.push(navigator.language)
+  return list.filter((item) => typeof item === 'string' && item.trim())
+}
+function tr(key, vars = {}) {
+  const template = Object.prototype.hasOwnProperty.call(messages, key)
+    ? messages[key]
+    : (FALLBACK_MESSAGES[key] ?? key)
+  return String(template).replace(/\{(\w+)\}/g, (match, name) =>
+    Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match,
+  )
+}
+function pluralKey(base, otherKey, count) {
+  let category = 'other'
+  try {
+    category = new Intl.PluralRules(localeTag()).select(count)
+  } catch {
+    category = count === 1 ? 'one' : 'other'
+  }
+  const candidate = category === 'one' ? base + 'One' : category === 'few' ? base + 'Few' : ''
+  if (candidate && Object.prototype.hasOwnProperty.call(messages, candidate)) return candidate
+  return otherKey
+}
+function applyStaticTexts() {
+  document.documentElement.lang = currentLocale || 'en'
+  document.title = tr('panelTitle')
+  if (keyLabel) keyLabel.textContent = tr('topElapsed')
+  const refreshText = tr('refreshAria')
+  refresh.setAttribute('aria-label', refreshText)
+  refresh.title = refreshText
+  if (closeBtn) closeBtn.setAttribute('aria-label', tr('closeDetailsAria'))
+  if (!cards && !failed) statusLine.textContent = tr('statusLoading')
+}
+function applyLocale(nextLocale, nextMessages) {
+  if (nextMessages && typeof nextMessages === 'object') {
+    messages = { ...FALLBACK_MESSAGES, ...nextMessages }
+  }
+  if (typeof nextLocale === 'string' && nextLocale.trim()) {
+    currentLocale = nextLocale.trim()
+  }
+  applyStaticTexts()
+}
+function localeTag() {
+  return currentLocale || undefined
+}
+function groupLabel(group) {
+  if (group === 'Gemini') return tr('groupGemini')
+  if (group === 'Claude & GPT') return tr('groupClaudeGpt')
+  return group
+}
 function el(parent, name, cls = '', text = '') {
   const e = document.createElement(name)
   e.className = cls
@@ -148,16 +285,27 @@ function el(parent, name, cls = '', text = '') {
   parent.append(e)
   return e
 }
+function diffDays(ms) {
+  const dayStart = (x) => new Date(x).setHours(0, 0, 0, 0)
+  return Math.round((dayStart(ms) - dayStart(Date.now())) / 86400000)
+}
+function dayText(ms) {
+  const d = new Date(ms)
+  const diff = diffDays(ms)
+  if (diff === 0) return tr('today')
+  if (diff === 1) return tr('tomorrow')
+  return tr('dayNumber', { day: tr(DAY_KEYS[d.getDay()]), date: d.getDate() })
+}
 function when(ms) {
-  const d = new Date(ms), day = (x) => new Date(x).setHours(0, 0, 0, 0)
-  const diff = Math.round((day(ms) - day(Date.now())) / 86400000)
-  const hour = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
-  return (diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : DAYS[d.getDay()] + ' ' + d.getDate()) + ', ' + hour
+  const hour = new Date(ms).toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' })
+  return tr('whenDateTime', { day: dayText(ms), hour })
 }
 function span(ms) {
-  if (ms < 60000) return 'less than 1 min'
+  if (ms < 60000) return tr('lessThanMin')
   const m = Math.max(1, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24
-  return d ? d + ' d' + (h ? ' ' + h + ' h' : '') : h ? h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min'
+  if (d) return h ? tr('spanDaysHours', { d, h }) : tr('spanDays', { d })
+  if (h) return m % 60 ? tr('spanHoursMin', { h, m: m % 60 }) : tr('spanHours', { h })
+  return tr('spanMin', { m })
 }
 const level = (n) => (n >= 90 ? 'bad' : n >= 70 ? 'warn' : 'ok')
 
@@ -167,96 +315,110 @@ const minute = 60000, day = 1440 * minute
 const used = (w) => Math.max(0, Math.min(100, Math.round(w.used)))
 const old = (w, now) => !w.at || now - w.at > 20 * minute || w.at > now + minute
 const expired = (w, now) => w.reset && w.reset <= now
-const label = (w) => w.id === 'fableWeekly' ? 'Fable · weekly' : w.id === 'monthly' ? 'Month' :
-  w.minutes === 10080 ? 'Weekly' : w.minutes === 300 ? '5 h' : span(w.minutes * minute)
-const number = (n) => n.toLocaleString(undefined)
+const label = (w) => w.id === 'fableWeekly' ? tr('labelFableWeekly') : w.id === 'monthly' ? tr('labelMonthly') :
+  w.minutes === 10080 ? tr('labelWeekly') : w.minutes === 300 ? tr('labelFiveHours') : span(w.minutes * minute)
+const number = (n) => n.toLocaleString(localeTag())
 const elapsed = (w, now) => Math.min(100, Math.max(0, 100 * (1 - (w.reset - now) / (w.minutes * minute))))
 
 function bar(parent, w, now) {
   const b = el(parent, 'div', 'bar')
   b.setAttribute('role', 'img')
   el(b, 'i').style.width = used(w) + '%'
-  let title = used(w) + '% used'
+  let title = tr('usedPct', { pct: used(w) })
   if (w.reset && w.minutes) {
     const mark = elapsed(w, now)
     const u = el(b, 'u')
     u.style.left = 'clamp(0px, calc(' + mark + '% - 1px), calc(100% - 2px))'
-    title += ' · ' + Math.round(mark) + '% of time elapsed'
+    title += ' · ' + tr('timeElapsedPct', { pct: Math.round(mark) })
   }
   b.title = title
   b.setAttribute('aria-label', label(w) + ' · ' + title)
 }
 
 function clock(ms) {
-  return new Date(ms).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+  return new Date(ms).toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' })
 }
 
 function renewal(w, now) {
-  if (!w.reset) return 'No renewal date'
-  if (expired(w, now)) return 'Renewal pending confirmation'
-  return 'Resets ' + when(w.reset) + ' · in ' + span(w.reset - now)
+  if (!w.reset) return tr('noRenewalDate')
+  if (expired(w, now)) return tr('renewalPending')
+  return tr('resetsAtIn', { when: when(w.reset), span: span(w.reset - now) })
 }
 
 function metric(box, w, now) {
   const head = el(box, 'div', 'metric')
   el(head, 'span', '', label(w))
   if (expired(w, now) || w.used === null || (!w.reset && !w.used)) {
-    const text = expired(w, now) ? 'Checking renewal…' : w.used === null ? 'No data' : 'Unused'
+    const text = expired(w, now) ? tr('checkingRenewal') : w.used === null ? tr('noData') : tr('unused')
     el(head, 'span', 'muted empty', text)
     return false
   }
   el(head, 'strong', '', used(w) + '%')
   const left = 100 - used(w)
   const balance = el(head, 'span', 'balance')
-  if (left) el(balance, 'span', 'word', 'Left ')
-  el(balance, 'span', '', left ? left + '%' : 'Exhausted')
-  head.title = 'Recorded ' + when(w.at)
+  if (left) {
+    const prefix = tr('leftPrefix')
+    el(balance, 'span', 'word', prefix)
+    const val = el(balance, 'span', '', left + '%')
+    val.dataset.left = prefix
+  } else {
+    el(balance, 'span', '', tr('exhausted'))
+  }
+  head.title = tr('recordedAt', { when: when(w.at) })
   const date = el(head, 'span', 'muted date')
   date.title = renewal(w, now)
   if (w.reset) {
-    const weekday = when(w.reset).split(',')[0]
-    el(date, 'span', 'day', (weekday === 'today' ? 'Resets' : weekday) + ' ')
+    const dayStr = diffDays(w.reset) === 0 ? tr('resetsWord') : dayText(w.reset)
+    el(date, 'span', 'day', dayStr + ' ')
     el(date, 'span', 'hour', clock(w.reset) + ' · ')
-    date.append('in ' + span(w.reset - now))
-  } else date.textContent = 'No date'
+    date.append(tr('inSpan', { span: span(w.reset - now) }))
+  } else date.textContent = tr('noDate')
   bar(box, w, now)
   return true
 }
 
-function forecastText(w, now) {
-  if (!w.reset || expired(w, now) || w.used == null || used(w) >= 100 || old(w, now)) return ''
+function forecastParts(w, now) {
+  if (!w.reset || expired(w, now) || w.used == null || used(w) >= 100 || old(w, now)) return null
   if (w.minutes === 10080) {
     const f = w.forecast || {}
-    if (f.ends) return f.ends <= now ? 'Forecast pending confirmation' :
-      'Would run out ' + when(f.ends) + ' · ' + span(w.reset - f.ends) + ' without quota'
-    return f.pace !== undefined ? 'At this pace you would finish the week at ' + f.pace + '%' : ''
+    if (f.ends) {
+      return f.ends <= now
+        ? { main: tr('forecastPending'), outage: '' }
+        : { main: tr('forecastOutMain', { when: when(f.ends) }), outage: tr('forecastOutGap', { span: span(w.reset - f.ends) }) }
+    }
+    return f.pace !== undefined ? { main: tr('forecastPace', { pace: f.pace }), outage: '' } : null
   }
-  if (w.minutes !== 300 || !w.used) return ''
+  if (w.minutes !== 300 || !w.used) return null
   const elapsedMs = w.at - (w.reset - 300 * minute)
-  if (elapsedMs < 15 * minute || w.at > now) return ''
+  if (elapsedMs < 15 * minute || w.at > now) return null
   const end = w.at + elapsedMs * (100 - w.used) / w.used
-  if (end <= now || end >= w.reset) return ''
-  return 'Would run out ' + (end - now < minute ? 'in less than 1 min' : when(end))
+  if (end <= now || end >= w.reset) return null
+  return { main: tr('forecastOutShort', { when: end - now < minute ? tr('inLessThanMin') : when(end) }), outage: '' }
+}
+
+function forecastText(w, now) {
+  const parts = forecastParts(w, now)
+  if (!parts) return ''
+  return parts.outage ? parts.main + ' · ' + parts.outage : parts.main
 }
 
 function budget(w, now) {
   if (w.minutes !== 10080 || w.reset - now < day || w.used == null || used(w) >= 100 || old(w, now)) return ''
   const daily = Math.floor((100 - w.used) * day * 10 / (w.reset - now)) / 10
-  return 'To last · ' + number(daily) + '% of weekly quota per day'
+  return tr('budgetDaily', { daily: number(daily) })
 }
 
 function renderWindow(box, w, now, reliable) {
   const weekly = w.minutes === 10080
-  const estimate = reliable ? forecastText(w, now) : ''
+  const estimate = reliable ? forecastParts(w, now) : null
   const danger = weekly ? w.forecast?.ends : estimate
   const tone = !reliable || old(w, now) ? 'none' :
     used(w) >= 100 || danger ? 'bad' : weekly ? w.forecast?.pace > 85 ? 'warn' : 'ok' : level(w.used)
   const row = el(box, 'div', (weekly ? 'weekly ' : 'small ') + tone)
   if (!metric(row, w, now) || !reliable) return
   if (estimate) {
-    const [mainText, outage] = estimate.split(' · ')
-    const line = el(row, 'div', 'end', mainText)
-    if (outage) el(line, 'span', 'outage', ' · ' + outage)
+    const line = el(row, 'div', 'end', estimate.main)
+    if (estimate.outage) el(line, 'span', 'outage', ' · ' + estimate.outage)
   }
   const daily = budget(w, now)
   if (daily) el(row, 'div', 'detail muted budget', daily)
@@ -270,9 +432,10 @@ function extra(box, title, value) {
 }
 
 function creditText(c) {
-  if (c?.unlimited) return 'Unlimited'
+  if (c?.unlimited) return tr('creditsUnlimited')
   if (c?.balance == null) return ''
-  return number(Math.max(0, Math.round(c.balance))) + ' credits'
+  const count = Math.max(0, Math.round(c.balance))
+  return tr(pluralKey('credits', 'creditsAmount', count), { count: number(count) })
 }
 
 function content(box, card, now, reliable) {
@@ -286,46 +449,47 @@ function content(box, card, now, reliable) {
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key).push(w)
   }
-  if (!card.windows.length) el(box, 'div', 'group muted', 'Waiting for data from Orca')
+  if (!card.windows.length) el(box, 'div', 'group muted', tr('waitingForOrcaData'))
   for (const [name, windows] of groups) {
+    const displayName = groupLabel(name)
     if (name && windows.every((w) => !w.reset && w.used === 0)) {
-      extra(box, name, 'Unused')
+      extra(box, displayName, tr('unused'))
       continue
     }
     const group = el(box, 'div', 'group')
-    if (name) el(group, 'div', 'model', name)
+    if (name) el(group, 'div', 'model', displayName)
     for (const w of windows.sort((a, b) => b.minutes - a.minutes)) renderWindow(group, w, now, reliable)
   }
   for (const w of other) {
-    const value = expired(w, now) ? 'Checking…' : w.used === null ? 'No data' :
-      used(w) + '%' + (used(w) === 100 ? ' · Exhausted' : w.reset ? ' · in ' + span(w.reset - now) : '')
+    const value = expired(w, now) ? tr('checkingShort') : w.used === null ? tr('noData') :
+      used(w) + '%' + (used(w) === 100 ? ' · ' + tr('exhausted') : w.reset ? ' · ' + tr('inSpan', { span: span(w.reset - now) }) : '')
     extra(box, label(w), value).title = renewal(w, now)
   }
   const credit = creditText(card.credits)
-  if (credit) extra(box, 'Extra balance', credit).title = 'Extra credits are separate from manual resets'
+  if (credit) extra(box, tr('extraBalance'), credit).title = tr('extraBalanceTooltip')
 }
 
 function resetText(card) {
   const r = card.resets
-  if (card.id === 'antigravity' && !r.count) return 'No manual reset'
-  if (r.count === null) return 'Resets unconfirmed'
-  if (r.count === 0) return '0 resets'
-  return r.count + (r.count === 1 ? ' reset' : ' resets')
+  if (card.id === 'antigravity' && !r.count) return tr('noManualReset')
+  if (r.count === null) return tr('resetsUnconfirmed')
+  if (r.count === 0) return tr('resetsZero')
+  return tr(pluralKey('reset', 'resetOther', r.count), { count: r.count })
 }
 
 function showDetails(card, now) {
   dialog.dataset.card = card.id
-  document.querySelector('#detailTitle').textContent = NAMES[card.id] + ' · Details'
+  document.querySelector('#detailTitle').textContent = tr('detailsTitle', { name: NAMES[card.id] })
   const fragment = document.createDocumentFragment()
   for (const w of card.windows) {
     const part = el(fragment, 'article')
-    const name = (w.group ? w.group + ' · ' : '') + label(w)
-    const recorded = w.used === null ? 'No data' : used(w) + '% used · ' + (100 - used(w)) + '% left'
-    el(part, 'h3', '', name + ' · ' + (expired(w, now) ? 'Previous period' : recorded))
-    el(part, 'p', 'muted', 'Reading ' + when(w.at) + (expired(w, now) ? ' · ' + recorded : ''))
+    const name = (w.group ? groupLabel(w.group) + ' · ' : '') + label(w)
+    const recorded = w.used === null ? tr('noData') : tr('recordedPair', { used: used(w), left: 100 - used(w) })
+    el(part, 'h3', '', name + ' · ' + (expired(w, now) ? tr('previousPeriod') : recorded))
+    el(part, 'p', 'muted', tr('readingAt', { when: when(w.at) }) + (expired(w, now) ? ' · ' + recorded : ''))
     if (w.reset || w.used) el(part, 'p', '', renewal(w, now))
     if (w.reset && w.minutes && !expired(w, now)) {
-      el(part, 'p', 'muted', 'Elapsed time · ' + Math.round(elapsed(w, now)) + '%')
+      el(part, 'p', 'muted', tr('elapsedTimePct', { pct: Math.round(elapsed(w, now)) }))
     }
     if (!failed) {
       for (const value of [forecastText(w, now), budget(w, now)]) if (value) el(part, 'p', '', value)
@@ -333,19 +497,20 @@ function showDetails(card, now) {
   }
   const part = el(fragment, 'article')
   el(part, 'h3', '', resetText(card))
-  if (card.resets.expires) el(part, 'p', '', 'Next expiration · ' + when(card.resets.expires))
+  if (card.resets.expires) el(part, 'p', '', tr('nextExpiration', { when: when(card.resets.expires) }))
   if (card.id === 'claude' && card.resets.count === null) {
-    el(part, 'p', 'muted', 'Orca has not confirmed the balance. If a reset is available, a button will appear on the card.')
+    el(part, 'p', 'muted', tr('claudeUnconfirmedNote'))
   }
-  if (card.managed && card.id === 'codex' && card.resets.count) {
-    el(part, 'p', '', 'You can reset this account from Orca’s bottom status bar.')
+  if ((card.id === 'codex' || card.id === 'claude') && card.resets.count > 0) {
+    el(part, 'p', 'muted', tr('redeemInStatusBar'))
   }
-  if (creditText(card.credits)) {
-    el(part, 'p', '', 'Extra balance · ' + creditText(card.credits))
-    el(part, 'p', 'muted', 'Extra credits can cover additional usage once the included quota runs out. They do not reset your limits.')
+  const credit = creditText(card.credits)
+  if (credit) {
+    el(part, 'p', '', tr('extraBalanceValue', { value: credit }))
+    el(part, 'p', 'muted', tr('extraBalanceDetail'))
   }
-  if (card.retryAt > now) el(part, 'p', 'muted', 'Next attempt after ' + when(card.retryAt))
-  el(fragment, 'article', 'muted', 'The bar shows consumption and the tick marks elapsed time. Forecasts use the average pace since each period started.')
+  if (card.retryAt > now) el(part, 'p', 'muted', tr('nextAttemptAfter', { when: when(card.retryAt) }))
+  el(fragment, 'article', 'muted', tr('detailsFooterNote'))
   details.replaceChildren(fragment)
 }
 
@@ -355,37 +520,17 @@ dialog.addEventListener('close', () => {
 })
 
 function foot(parent, card, reliable) {
+  if (!reliable) return
+  const showHint = card.resets.offers.length > 0 || (card.managed && card.id === 'codex' && card.resets.count > 0)
+  if (!showHint) return
   const box = el(parent, 'div', 'foot')
-  if (asking?.card === card.id) {
-    const ask = el(box, 'div', 'ask')
-    el(ask, 'p', '', NAMES[card.id] + ' · ' + KINDS[asking.kind] + ' · This spends 1 reset and cannot be undone.')
-    const no = el(ask, 'button', '', 'Cancel'), yes = el(ask, 'button', 'go', using ? 'Resetting…' : 'Yes, redeem')
-    no.disabled = yes.disabled = Boolean(using)
-    no.onclick = () => { asking = null; draw() }
-    yes.onclick = spend
-    return
-  }
-  if (reliable && card.resets.offers.length) {
-    const actions = el(box, 'div', 'offers')
-    for (const offer of card.resets.offers) {
-      if (!Object.hasOwn(KINDS, offer.kind)) continue
-      const btn = el(actions, 'button', '', KINDS[offer.kind])
-      btn.disabled = Boolean(using)
-      btn.onclick = () => {
-        asking = { card: card.id, version: card.version, offer: offer.id, kind: offer.kind }
-        notes = {}
-        draw()
-        main.querySelector('.ask button')?.focus()
-      }
-    }
-  }
-  if (notes[card.id]) el(box, 'p', '', notes[card.id]).setAttribute('role', 'status')
+  el(box, 'p', 'muted hint', tr('redeemInStatusBar'))
 }
 
 function drawError() {
   const box = el(document.createDocumentFragment(), 'section', 'error-card bad')
-  el(box, 'h3', '', 'Unable to read rate limits')
-  el(box, 'p', 'muted', lastError || 'Could not reach Orca right now. Retrying automatically…')
+  el(box, 'h3', '', tr('errorTitle'))
+  el(box, 'p', 'muted', lastError || tr('errorFallback'))
   main.replaceChildren(box)
   fit()
 }
@@ -406,30 +551,26 @@ function draw() {
     const paused = !card.ok && card.retryAt > now
     if (paused && !pausedCard) pausedCard = card
     partial ||= !usable || (!card.ok && !paused) || card.windows.some((w) => expired(w, now))
-    if (asking?.card === card.id && !using && (!reliable || asking.version !== card.version ||
-      !card.resets.offers.some((o) => o.id === asking.offer && o.kind === asking.kind))) {
-      notes[card.id] = 'Reset not confirmed. Nothing was spent.'
-      asking = null
-    }
     const box = el(view, 'section', card.id)
     box.setAttribute('aria-label', NAMES[card.id])
     const head = el(box, 'div', 'line heading')
     const name = el(head, 'div', 'name')
     name.innerHTML = ICONS[card.id] + NAMES[card.id]
-    if (usable && Number.isFinite(oldest)) el(name, 'span', 'muted stamp', clock(oldest)).title = 'Last reading for active limits'
+    if (usable && Number.isFinite(oldest)) el(name, 'span', 'muted stamp', clock(oldest)).title = tr('lastReadingTitle')
     const info = el(head, 'span', 'muted info', resetText(card))
-    if (card.resets.expires) info.title = 'Next expiration ' + when(card.resets.expires)
+    if (card.resets.expires) info.title = tr('nextExpirationTitle', { when: when(card.resets.expires) })
     const more = el(head, 'button', 'muted more')
-    more.title = NAMES[card.id] + ' details'
+    more.title = tr('cardDetailsAria', { name: NAMES[card.id] })
     more.setAttribute('aria-label', more.title)
     more.setAttribute('aria-haspopup', 'dialog')
     more.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>'
     more.onclick = () => { showDetails(card, Date.now()); dialog.showModal(); dialog.scrollTop = 0 }
     if ((!usable || paused) && card.windows.length) {
+      const waitNote = card.retryAt > now ? tr('askedToWaitUntil', { name: NAMES[card.id], hour: clock(card.retryAt) }) : ''
       const text = usable && paused
-        ? NAMES[card.id] + ' asked to wait until ' + clock(card.retryAt)
-        : (Number.isFinite(oldest) ? 'Data from ' + span(now - oldest) + ' ago' : 'No recent reading') +
-          (card.retryAt > now ? ' · ' + NAMES[card.id] + ' asked to wait until ' + clock(card.retryAt) : '')
+        ? waitNote
+        : (Number.isFinite(oldest) ? tr('dataFromAgo', { span: span(now - oldest) }) : tr('noRecentReading')) +
+          (waitNote ? ' · ' + waitNote : '')
       el(box, 'div', 'old', text)
     }
     content(box, card, now, usable)
@@ -445,13 +586,13 @@ function draw() {
     const next = same || buttons[0]
     next?.focus({ preventScroll: true })
   }
+  const checkTime = new Date(lastCheck).toLocaleTimeString(localeTag())
   statusLine.className = 'muted ' + (failed ? 'bad' : (partial || pausedCard) ? 'warn' : 'ok')
-  statusLine.textContent = failed ? 'Disconnected · Retrying…'
-    : partial ? 'Some data is stale'
-    : pausedCard ? NAMES[pausedCard.id] + ' paused · ' + clock(pausedCard.retryAt)
-    : 'Auto · ' + new Date(lastCheck).toLocaleTimeString(undefined)
-  statusLine.title = 'Orca check · ' + new Date(lastCheck).toLocaleTimeString(undefined) +
-    '. Each card shows the timestamp of its own data.' + (failed && lastError ? ' (' + lastError + ')' : '')
+  statusLine.textContent = failed ? tr('statusDisconnected')
+    : partial ? tr('statusSomeStale')
+    : pausedCard ? tr('statusPaused', { name: NAMES[pausedCard.id], hour: clock(pausedCard.retryAt) })
+    : tr('statusAuto', { time: checkTime })
+  statusLine.title = tr('statusTitle', { time: checkTime }) + (failed && lastError ? ' (' + lastError + ')' : '')
   fit()
 }
 
@@ -464,35 +605,11 @@ function fit() {
 window.addEventListener('resize', fit)
 document.fonts.ready.then(fit)
 
-async function spend() {
-  if (using || !asking) return
-  refresh.disabled = true
-  generation++
-  clearTimeout(timer)
-  clearTimeout(watchdog)
-  using = asking
-  draw()
-  try {
-    const { card: id, offer, version, kind } = using
-    const r = await orca.plugin.request('use', { id, offer, version, kind }, { timeoutMs: 120000 })
-    notes = { [id]: r.text }
-  } catch {
-    notes = { [using.card]: 'Unconfirmed. Check your balance before retrying.' }
-  } finally {
-    using = asking = null
-    refresh.disabled = false
-    for (const card of cards) card.resets.offers = []
-    draw()
-    statusLine.textContent = 'Checking balance…'
-    await read(false, true)
-  }
-}
-
 let generation = 0, timer, watchdog, lastCheck = 0, degraded = false
 
 function schedule(delay) {
   clearTimeout(timer)
-  if (!document.hidden && !using) timer = setTimeout(() => read(false), delay)
+  if (!document.hidden) timer = setTimeout(() => read(false), delay)
 }
 
 function finishRead(error, message = '') {
@@ -504,15 +621,15 @@ function finishRead(error, message = '') {
   schedule(failed ? 10000 : 250)
   if (failed) {
     statusLine.className = 'muted bad'
-    statusLine.textContent = 'Disconnected · Retrying…'
-    statusLine.title = lastError || 'Disconnected'
+    statusLine.textContent = tr('statusDisconnected')
+    statusLine.title = lastError || tr('statusDisconnectedShort')
     if (cards) draw()
     else drawError()
   }
 }
 
 async function read(force, immediate = false) {
-  if (using || (document.hidden && !force)) return
+  if (document.hidden && !force) return
   clearTimeout(timer)
   clearTimeout(watchdog)
   const current = ++generation
@@ -522,16 +639,21 @@ async function read(force, immediate = false) {
   watchdog = setTimeout(() => {
     if (current !== generation) return
     generation++
-    finishRead(true, 'Timed out waiting for Orca.')
+    finishRead(true, tr('errTimedOut'))
   }, 45000)
   try {
     const seen = immediate || failed ? null : tag
-    const r = await orca.plugin.request('read', { seen, force }, { timeoutMs: 40000 })
+    const r = await orca.plugin.request(
+      'read',
+      { seen, force, locale: currentLocale, locales: clientLocales() },
+      { timeoutMs: 40000 },
+    )
     if (current !== generation) return
     if (!Array.isArray(r?.cards) || !r.tag || !Object.keys(NAMES).every((id) =>
       r.cards.some((c) => c.id === id && Array.isArray(c.windows) && Array.isArray(c.resets?.offers)))) {
-      throw new Error('Incomplete reading received from Orca.')
+      throw new Error(tr('errIncompleteReading'))
     }
+    if (r.locale || r.messages) applyLocale(r.locale, r.messages)
     cards = r.cards
     tag = r.tag
     degraded = r.degraded
@@ -542,13 +664,13 @@ async function read(force, immediate = false) {
     finishRead(false)
   } catch (error) {
     if (current === generation) {
-      finishRead(true, error?.message ? String(error.message) : 'Could not read rate limits from Orca.')
+      finishRead(true, error?.message ? String(error.message) : tr('errReadFailed'))
     }
   }
 }
 
 function resume() {
-  if (!document.hidden && !using && !refresh.disabled) read(false, true)
+  if (!document.hidden && !refresh.disabled) read(false, true)
 }
 refresh.onclick = () => read(true)
 document.addEventListener('visibilitychange', resume)

@@ -5,8 +5,8 @@
   "id": "reinicios",
   "publisher": "gomez5757",
   "name": "Rate Limits & Resets",
-  "version": "2.0.0",
-  "description": "Shows Codex, Claude, and Antigravity rate limits, projected run-out times at the current pace, and buttons to redeem manual resets.",
+  "version": "2.1.0",
+  "description": "Shows Codex, Claude, and Antigravity rate limits and projected run-out times at the current pace. Read-only; redeem resets from Orca's status bar.",
   "license": "MIT",
   "repository": "https://github.com/gomez5757/orca-plugin-reinicios",
   "engines": {
@@ -14,7 +14,11 @@
   },
   "pluginApi": 1,
   "main": "main.mjs",
-  "capabilities": [],
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    }
+  ],
   "contributes": {
     "panels": [
       {
@@ -22,6 +26,27 @@
         "title": "Rate Limits & Resets",
         "icon": "calendar",
         "entry": "panel.html"
+      }
+    ],
+    "settings": [
+      {
+        "key": "language",
+        "title": "Language",
+        "description": "Display language for the panel. Use auto to detect your system locale.",
+        "type": "string",
+        "enum": [
+          "auto",
+          "en",
+          "zh-CN",
+          "es",
+          "ja",
+          "ko",
+          "pt-BR",
+          "de",
+          "fr",
+          "ru"
+        ],
+        "default": "auto"
       }
     ]
   }

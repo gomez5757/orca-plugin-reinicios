@@ -1,10 +1,9 @@
-import { spawn } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { manualTargets, panelCards, refreshDue } from './limites.mjs'
+import { getMessages, resolveLocale, t } from './i18n.mjs'
 
 const require = createRequire(import.meta.url)
 
@@ -16,16 +15,6 @@ function orcaDataDir() {
     return join(homedir(), 'Library', 'Application Support', 'orca')
   }
   return join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'orca')
-}
-
-function pendingStateDir() {
-  if (process.platform === 'win32') {
-    return join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'orca-plugin-reinicios')
-  }
-  if (process.platform === 'darwin') {
-    return join(homedir(), 'Library', 'Application Support', 'orca-plugin-reinicios')
-  }
-  return join(process.env.XDG_STATE_HOME || join(homedir(), '.local', 'state'), 'orca-plugin-reinicios')
 }
 
 function findRuntimeClient() {
@@ -59,21 +48,68 @@ function findRuntimeClient() {
 }
 
 const READINGS = join(orcaDataDir(), 'orca-usage-readings.json')
-const PENDING_DIR = pendingStateDir()
-const PENDING = join(PENDING_DIR, 'pending.json')
 
 let client = null
 let lastLoadError = null
+let lastLoadErrorKey = null
+let languageSetting = 'auto'
+let preferredClientLocales = null
+let currentLocale = resolveLocale(languageSetting)
+let settingsSubscription = null
+const readWakeups = new Set()
+
+function normalizeClientLocales(input) {
+  const raw = input?.locales
+  if (Array.isArray(raw)) {
+    const clean = raw.filter((item) => typeof item === 'string' && item.trim())
+    return clean.length ? clean : null
+  }
+  return null
+}
+
+function wakeReaders() {
+  for (const resolve of readWakeups) resolve()
+  readWakeups.clear()
+}
+
+function refreshLocale(nextSetting = languageSetting, nextClientLocales = preferredClientLocales) {
+  languageSetting = typeof nextSetting === 'string' && nextSetting.trim() ? nextSetting.trim() : 'auto'
+  if (nextClientLocales) preferredClientLocales = nextClientLocales
+  const resolved = resolveLocale(languageSetting, preferredClientLocales)
+  const changed = resolved !== currentLocale
+  currentLocale = resolved
+  if (changed) wakeReaders()
+  return changed
+}
+
+async function readLanguageSetting(orca) {
+  if (!orca?.settings?.get) return 'auto'
+  try {
+    const raw = await orca.settings.get()
+    return typeof raw?.language === 'string' && raw.language.trim() ? raw.language.trim() : 'auto'
+  } catch {
+    return 'auto'
+  }
+}
+
+function currentLoadErrorText() {
+  if (lastLoadErrorKey) return t(currentLocale, lastLoadErrorKey)
+  return lastLoadError || t(currentLocale, 'errWaitingOrca')
+}
 
 async function rpc(method, params, timeoutMs = 20000) {
   if (!client) {
     const file = findRuntimeClient()
     if (!file) {
-      throw new Error('Could not find Orca RuntimeClient. Make sure Orca is installed in a standard location.')
+      const error = new Error(t(currentLocale, 'errRuntimeClientNotFound'))
+      error.i18nKey = 'errRuntimeClientNotFound'
+      throw error
     }
     const mod = require(file)
     if (typeof mod?.RuntimeClient !== 'function') {
-      throw new Error('Orca RuntimeClient could not be loaded from this Orca installation.')
+      const error = new Error(t(currentLocale, 'errRuntimeClientLoad'))
+      error.i18nKey = 'errRuntimeClientLoad'
+      throw error
     }
     client = new mod.RuntimeClient(undefined, 20000)
   }
@@ -92,7 +128,6 @@ let pending = null
 let retryAt = 0
 const attempted = new Map()
 const failedProviders = new Set()
-const accountVersions = new Map()
 
 async function loadSnapshot(provider = null) {
   if (pending) {
@@ -106,13 +141,12 @@ async function loadSnapshot(provider = null) {
   for (const id of targets) attempted.set(id, Date.now())
   pending = rpc('accounts.list', params, provider ? 30000 : 5000)
     .then((data) => {
-      if (!data?.rateLimits) throw new Error('Orca did not return rate limit data.')
-      const at = Date.now()
-      for (const id of ['codex', 'claude', 'antigravity']) {
-        if (!accountVersions.has(id) || full.data?.[id]?.activeAccountId !== data[id]?.activeAccountId) {
-          accountVersions.set(id, randomUUID())
-        }
+      if (!data?.rateLimits) {
+        const error = new Error(t(currentLocale, 'errNoRateLimitData'))
+        error.i18nKey = 'errNoRateLimitData'
+        throw error
       }
+      const at = Date.now()
       for (const id of failedProviders) {
         const r = data.rateLimits[id]
         if (r?.status === 'ok' && !r.error && r.updatedAt >= attempted.get(id)) failedProviders.delete(id)
@@ -120,10 +154,12 @@ async function loadSnapshot(provider = null) {
       for (const id of targets) failedProviders.delete(id)
       retryAt = 0
       lastLoadError = null
+      lastLoadErrorKey = null
       full = { at, data }
     })
     .catch((error) => {
-      lastLoadError = error?.message || 'Waiting for Orca'
+      lastLoadErrorKey = error?.i18nKey ?? null
+      lastLoadError = error?.message || t(currentLocale, 'errWaitingOrca')
       if (provider) targets.forEach((id) => failedProviders.add(id))
       else retryAt = Date.now() + 30000
       throw error
@@ -161,7 +197,6 @@ function view() {
   readLocal()
   const cards = panelCards(full.data, full.at, series, [], Date.now())
   for (const card of cards) {
-    card.version = accountVersions.get(card.id)
     if (failedProviders.has(card.id) || retryAt) {
       card.ok = false
       card.resets.offers = []
@@ -170,148 +205,22 @@ function view() {
   return cards
 }
 
-function pendingKeys() {
-  try {
-    return JSON.parse(readFileSync(PENDING, 'utf8'))
-  } catch {
-    return {}
-  }
-}
-
-function savePending(keys) {
-  mkdirSync(PENDING_DIR, { recursive: true })
-  writeFileSync(PENDING, JSON.stringify(keys))
-}
-
-// Talks to the official Codex CLI app-server, matching Orca's flow for a host (non-managed) account.
-function codexSession(run) {
-  return new Promise((resolve, reject) => {
-    const env = { ...process.env }
-    delete env.CODEX_HOME
-    delete env.ELECTRON_RUN_AS_NODE
-    const child = spawn('codex app-server', {
-      shell: true,
-      windowsHide: true,
-      env,
-      stdio: ['pipe', 'pipe', 'ignore'],
-    })
-    const waiting = new Map()
-    let next = 1
-    let buffer = ''
-    const finish = (fn, value) => {
-      clearTimeout(timer)
-      child.stdin.end()
-      fn(value)
-    }
-    const timer = setTimeout(() => finish(reject, new Error('Codex did not respond in time.')), 60000)
-    const send = (message) => child.stdin.write(JSON.stringify(message) + '\n')
-    const call = (method, params) =>
-      new Promise((ok, fail) => {
-        const id = next++
-        waiting.set(id, { ok, fail })
-        send({ id, method, params })
-      })
-    child.on('error', (error) => finish(reject, error))
-    child.on('exit', () => finish(reject, new Error('Codex exited before responding.')))
-    child.stdin.on('error', () => {})
-    child.stdout.setEncoding('utf8')
-    child.stdout.on('data', (chunk) => {
-      buffer += chunk
-      const lines = buffer.split('\n')
-      buffer = lines.pop()
-      for (const line of lines) {
-        let message
-        try {
-          message = JSON.parse(line)
-        } catch {
-          continue
-        }
-        const w = message.method ? null : waiting.get(message.id)
-        if (!w) continue
-        waiting.delete(message.id)
-        message.error ? w.fail(new Error(message.error.message)) : w.ok(message.result)
-      }
-    })
-    ;(async () => {
-      await call('initialize', {
-        clientInfo: { name: 'orca-rate-limits', title: 'Rate Limits & Resets', version: '2.0.0' },
-      })
-      send({ method: 'initialized' })
-      return run(call)
-    })().then(
-      (value) => finish(resolve, value),
-      (error) => finish(reject, error),
-    )
-  })
-}
-
-const CODEX_TEXT = {
-  reset: [true, 'Done: Codex has been reset.'],
-  alreadyRedeemed: [true, 'That reset had already been redeemed.'],
-  nothingToReset: [false, 'Codex reports nothing to reset right now. No credit was spent.'],
-  noCredit: [false, 'You have no Codex resets left.'],
-}
-
-const CLAUDE_TEXT = {
-  reset: [true, 'Done: Claude has been reset.'],
-  alreadyUsed: [false, 'That reset had already been used.'],
-  notLimited: [false, 'Claude has not reached its limit yet. No reset was spent.'],
-  cooldown: [false, 'Claude asks you to wait before using another reset.'],
-  staleOffer: [false, 'That reset is no longer available. Nothing was spent.'],
-  expired: [false, 'That reset has expired.'],
-  rateLimited: [false, 'Claude asks you to wait before trying again.'],
-  notNext: [false, 'Claude requires using another reset first.'],
-  authError: [false, 'Claude did not recognize the session. Please sign in to Claude again.'],
-  unconfirmed: [false, 'Claude did not confirm. Retrying will not spend a second reset.'],
-}
-
-async function spendCodex() {
-  if (full.data?.codex?.activeAccountId) {
-    return [false, 'For an Orca-managed account, redeem the reset from the bottom status bar.']
-  }
-  return codexSession(async (call) => {
-    const keys = pendingKeys()
-    if (!keys.codex) {
-      const fresh = await call('account/rateLimits/read')
-      if (!(fresh.rateLimitResetCredits?.availableCount > 0)) return CODEX_TEXT.noCredit
-    }
-    // Reuse the same idempotency key until Codex replies so retries after a drop never spend two resets.
-    const key = (keys.codex ??= randomUUID())
-    savePending(keys)
-    const { outcome } = await call('account/rateLimitResetCredit/consume', { idempotencyKey: key })
-    if (Object.hasOwn(CODEX_TEXT, outcome)) {
-      delete keys.codex
-      savePending(keys)
-    }
-    return CODEX_TEXT[outcome] ?? [false, 'Unknown Codex response: ' + outcome]
-  })
-}
-
-async function spendClaude(grantId) {
-  const keys = pendingKeys()
-  const slot = 'claude:' + grantId
-  const requestId = (keys[slot] ??= randomUUID())
-  savePending(keys)
-  const { outcome } = await rpc(
-    'accounts.useClaudeResetGrant',
-    { accountId: full.data?.claude?.activeAccountId ?? null, grantId, requestId },
-    60000,
-  )
-  if (outcome && !['unconfirmed', 'failed', 'rateLimited'].includes(outcome)) {
-    delete keys[slot]
-    savePending(keys)
-  }
-  return CLAUDE_TEXT[outcome] ?? [false, 'Claude rejected the request. The reset could not be applied.']
-}
-
-export default function activate(orca) {
-  let spending = false
+export default async function activate(orca) {
   const log = (msg) => {
     if (typeof orca.log === 'function') orca.log(msg)
   }
 
+  refreshLocale(await readLanguageSetting(orca))
+  if (orca.settings?.onDidChange) {
+    settingsSubscription = orca.settings.onDidChange(async () => {
+      refreshLocale(await readLanguageSetting(orca))
+    })
+  }
+
   orca.panels.handle('read', async (input, { signal }) => {
-    const { seen = null, force = false } = input ?? {}
+    const { seen = null, force = false, locale: clientLocale = null } = input ?? {}
+    const nextLocales = normalizeClientLocales(input)
+    if (nextLocales) refreshLocale(languageSetting, nextLocales)
     for (let pass = 0; ; pass++) {
       const now = Date.now()
       const joined = force && pending
@@ -327,9 +236,9 @@ export default function activate(orca) {
         })
       }
       if (!full.data && pending) await pending
-      if (!full.data) throw new Error(lastLoadError || 'Waiting for Orca')
+      if (!full.data) throw new Error(currentLoadErrorText())
       const cards = view()
-      if (!joined && !spending && !pending && !retryAt && !signal.aborted) {
+      if (!joined && !pending && !retryAt && !signal.aborted) {
         const due = cards.filter((c) => refreshDue(c, attempted.get(c.id) || 0, Date.now()))
         const next = due.sort((a, b) => (attempted.get(a.id) || 0) - (attempted.get(b.id) || 0))[0]
         if (force) {
@@ -345,40 +254,40 @@ export default function activate(orca) {
       const degraded = Boolean(
         retryAt || failedProviders.size || (mtime(READINGS) && seriesAt !== mtime(READINGS)),
       )
-      const tag = JSON.stringify([current, degraded])
-      if (force || tag !== seen || pass >= 5 || signal.aborted) {
-        return { cards: current, tag, degraded }
+      const tag = JSON.stringify([current, degraded, currentLocale])
+      if (force || tag !== seen || clientLocale !== currentLocale || pass >= 5 || signal.aborted) {
+        const needMessages = force || clientLocale !== currentLocale
+        return {
+          cards: current,
+          tag,
+          degraded,
+          locale: currentLocale,
+          ...(needMessages ? { messages: getMessages(currentLocale) } : {}),
+        }
       }
-      await new Promise((resolve) => setTimeout(resolve, 3000))
+      await new Promise((resolve) => {
+        const done = () => {
+          clearTimeout(timer)
+          readWakeups.delete(done)
+          resolve()
+        }
+        const timer = setTimeout(done, 3000)
+        readWakeups.add(done)
+        if (signal.aborted) done()
+      })
     }
   })
+}
 
-  orca.panels.handle('use', async (input) => {
-    if (!['codex', 'claude'].includes(input?.id) || !full.data) {
-      return { ok: false, text: 'Refresh rate limits before redeeming a reset.' }
-    }
-    if (spending) return { ok: false, text: 'A reset is already in progress.' }
-    spending = true
+export function deactivate() {
+  wakeReaders()
+  if (settingsSubscription) {
     try {
-      if (pending) await pending.catch(() => {})
-      // Spending is irreversible: confirm the balance with the provider first unless it asked us to wait.
-      const waiting = view().find((c) => c.id === input.id)?.retryAt > Date.now()
-      await loadSnapshot(waiting ? null : input.id)
-      const current = view().find((c) => c.id === input.id)
-      if (
-        input.version !== current?.version ||
-        !current?.resets.offers.some((o) => o.id === input.offer && o.kind === input.kind)
-      ) {
-        return { ok: false, text: 'The account or reset offer changed. Nothing was spent.' }
-      }
-      const [ok, text] = input.id === 'codex' ? await spendCodex() : await spendClaude(input.offer)
-      await loadSnapshot(input.id).catch(() => {})
-      return { ok, text }
-    } catch (error) {
-      log('use: ' + (error?.message || String(error)))
-      return { ok: false, text: 'No response. Check your balance before retrying.' }
-    } finally {
-      spending = false
+      if (typeof settingsSubscription.dispose === 'function') settingsSubscription.dispose()
+      else if (typeof settingsSubscription === 'function') settingsSubscription()
+    } catch {
+      // ignore
     }
-  })
+    settingsSubscription = null
+  }
 }
