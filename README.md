@@ -2,6 +2,10 @@
 
 An Orca panel plugin that displays live usage limits for **Codex**, **Claude**, and **Antigravity**, projects when each quota would run out at the current pace, and lets you redeem manual resets when available.
 
+## Preview
+
+![Rate Limits & Resets preview](assets/preview.png)
+
 ## What it does
 
 - Displays active windows (`Weekly`, `5 h`, `Fable · weekly`, `Month`, and Antigravity model groups such as `Gemini` and `Claude & GPT`).
