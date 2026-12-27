@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "reinicios",
+  "publisher": "gomez5757",
+  "name": "Rate Limits & Resets",
+  "version": "2.0.0",
+  "description": "Shows Codex, Claude, and Antigravity rate limits, projected run-out times at the current pace, and buttons to redeem manual resets.",
+  "license": "MIT",
+  "repository": "https://github.com/gomez5757/orca-plugin-reinicios",
+  "engines": {
+    "orca": ">=1.4.314"
+  },
+  "pluginApi": 1,
+  "main": "main.mjs",
+  "capabilities": [],
+  "contributes": {
+    "panels": [
+      {
+        "id": "reinicios",
+        "title": "Rate Limits & Resets",
+        "icon": "calendar",
+        "entry": "panel.html"
+      }
+    ]
+  }
+}
