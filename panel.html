@@ -643,6 +643,20 @@ async function read(force, immediate = false) {
   }, 45000)
   try {
     const seen = immediate || failed ? null : tag
+    if (!cards && !force) {
+      // Start both reads together. Never replace a live result with a late preview.
+      orca.plugin.request('preview', { locales: clientLocales() }, { timeoutMs: 2000 })
+        .then(p => {
+          if (current !== generation || cards || !p?.cards?.length) return
+          applyLocale(p.locale, p.messages)
+          cards = p.cards
+          lastCheck = Math.min(...cards.flatMap(c => c.windows.map(w => w.at)))
+          draw()
+          statusLine.textContent = tr('checkingShort')
+          statusLine.title = tr('lastReadingTitle')
+        })
+        .catch(() => {}) // The live request handles errors.
+    }
     const r = await orca.plugin.request(
       'read',
       { seen, force, locale: currentLocale, locales: clientLocales() },

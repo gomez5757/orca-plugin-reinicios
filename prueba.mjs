@@ -163,4 +163,18 @@ const claudePaused = [
 assert.deepEqual(manualTargets(claudePaused, new Map(), now), ['codex', 'antigravity'])
 assert.deepEqual(manualTargets(claudePaused, new Map([['codex', now - 1000]]), now), ['antigravity'])
 
+const { previewCards } = await import('./main.mjs')
+const localRows = allReady.map(c => ({ ...c, windows: [{ at: now, reset: now + H }],
+  credits: { balance: 1 }, resets: { offers: [{ id: 'private' }] } }))
+const preview = previewCards(localRows, now)
+assert.equal(preview.length, 3)
+assert(preview.every(c => !c.ok && !c.credits && !c.resets.offers.length))
+assert.deepEqual(previewCards(localRows, now + 21 * 60000), [])
+assert.deepEqual(previewCards(localRows, now - 1), [])
+assert.deepEqual(previewCards(localRows.slice(1), now), [])
+localRows[1].managed = true
+assert.deepEqual(previewCards(localRows, now), [])
+localRows[1].managed = false
+localRows[0].windows[0].reset = now
+assert.deepEqual(previewCards(localRows, now), [])
 console.log('OK')

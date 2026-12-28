@@ -28,7 +28,8 @@
   - Windows：`%APPDATA%\orca\orca-usage-readings.json`
   - macOS：`~/Library/Application Support/orca/orca-usage-readings.json`
   - Linux：`$XDG_CONFIG_HOME/orca/orca-usage-readings.json`（回退 `~/.config/orca/orca-usage-readings.json`）
-- **设计上完全只读：** 不启动外部进程，不向磁盘写入文件，也不执行重置兑换。兑换 **Claude** 或 **Codex** 重置请使用 Orca 原生底部状态栏界面。
+- **快速打开：** 插件使用 Orca 的专属存储空间（`storage:own`）保存最近的本地配额数据，在获取实时数据时显示预览。托管账户、已过期的周期或超过 20 分钟的读数不会用于预览。预览不包含账户 ID、信用余额或重置选项。
+- **账户只读：** 不启动外部进程，也不执行重置兑换。兑换 **Claude** 或 **Codex** 重置请使用 Orca 原生底部状态栏界面。
 - **无外部依赖或私有脚本：** 仅依赖 Orca 自身的数据和只读 `accounts.list` RPC。
 
 > **兼容性说明：** 由于本插件直接从 Orca 安装目录加载内部 `RuntimeClient` 文件，未来 Orca 若移动或调整该文件，插件可能需要随之更新。如果找不到 `RuntimeClient`，面板会显示清晰的错误提示而不会崩溃。

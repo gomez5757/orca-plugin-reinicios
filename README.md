@@ -32,7 +32,8 @@ This plugin uses **trusted-worker** execution because it reads local Orca state 
   - Windows: `%APPDATA%\orca\orca-usage-readings.json`
   - macOS: `~/Library/Application Support/orca/orca-usage-readings.json`
   - Linux: `$XDG_CONFIG_HOME/orca/orca-usage-readings.json` (fallback `~/.config/orca/orca-usage-readings.json`)
-- **Read-only by design:** does not spawn external processes, does not write files to disk, and does not redeem resets. To redeem **Claude** or **Codex** resets, use Orca's native bottom status bar UI.
+- **Fast opening:** Orca's private plugin storage (`storage:own`) keeps the latest local quota windows for a preview while live data loads. The preview skips managed accounts, expired windows and readings older than 20 minutes. It contains no account IDs, credit balances or reset offers.
+- **Read-only account access:** the panel never launches external processes or redeems resets. Use Orca's bottom status bar to redeem **Claude** or **Codex** resets.
 - **No external dependencies or private scripts:** relies only on Orca's own data and read-only `accounts.list` RPC.
 
 > **Compatibility note:** Because this plugin loads Orca's internal `RuntimeClient` file directly from the Orca installation directory, future Orca releases that move or change that file may require an update. If `RuntimeClient` cannot be found, the panel displays a clear error message instead of crashing.

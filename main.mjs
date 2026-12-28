@@ -205,7 +205,30 @@ function view() {
   return cards
 }
 
+const previewKey = 'quota-preview-v1'
+
+export function previewCards(rows, now) {
+  const ids = ['codex', 'claude', 'antigravity']
+  if (!Array.isArray(rows) || rows.length !== ids.length || rows.some((c, i) =>
+    c?.id !== ids[i] || c.managed || !Array.isArray(c.windows) || !c.windows.length ||
+    c.windows.some(w => !Number.isFinite(w?.at) || w.at > now || now - w.at > 20 * 60000 ||
+      (w.reset != null && (!Number.isFinite(w.reset) || w.reset <= now))))) return []
+  return rows.map(({ id, at, windows }) => ({
+    id, at, windows, ok: false, resets: { count: null, offers: [] },
+  }))
+}
+
 export default async function activate(orca) {
+  let saved
+  async function remember(cards) {
+    const rows = previewCards(cards, Date.now())
+    const key = JSON.stringify(rows)
+    if (key === saved) return
+    try {
+      await orca.storage.set(previewKey, rows)
+      saved = key
+    } catch { /* Live readings work without storage. */ }
+  }
   const log = (msg) => {
     if (typeof orca.log === 'function') orca.log(msg)
   }
@@ -216,6 +239,13 @@ export default async function activate(orca) {
       refreshLocale(await readLanguageSetting(orca))
     })
   }
+
+  orca.panels.handle('preview', async input => {
+    const locales = normalizeClientLocales(input)
+    if (locales) refreshLocale(languageSetting, locales)
+    const rows = full.data ? view() : await orca.storage.get(previewKey)
+    return { cards: previewCards(rows, Date.now()), locale: currentLocale, messages: getMessages(currentLocale) }
+  })
 
   orca.panels.handle('read', async (input, { signal }) => {
     const { seen = null, force = false, locale: clientLocale = null } = input ?? {}
@@ -257,6 +287,7 @@ export default async function activate(orca) {
       const tag = JSON.stringify([current, degraded, currentLocale])
       if (force || tag !== seen || clientLocale !== currentLocale || pass >= 5 || signal.aborted) {
         const needMessages = force || clientLocale !== currentLocale
+        void remember(current)
         return {
           cards: current,
           tag,

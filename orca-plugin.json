@@ -5,7 +5,7 @@
   "id": "reinicios",
   "publisher": "gomez5757",
   "name": "Rate Limits & Resets",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Shows Codex, Claude, and Antigravity rate limits and projected run-out times at the current pace. Read-only; redeem resets from Orca's status bar.",
   "license": "MIT",
   "repository": "https://github.com/gomez5757/orca-plugin-reinicios",
@@ -15,6 +15,9 @@
   "pluginApi": 1,
   "main": "main.mjs",
   "capabilities": [
+    {
+      "kind": "storage:own"
+    },
     {
       "kind": "settings:own"
     }
