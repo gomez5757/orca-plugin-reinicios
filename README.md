@@ -4,6 +4,10 @@
 
 An Orca panel plugin that displays live usage limits for **Codex**, **Claude**, and **Antigravity** and projects when each quota would run out at the current pace. This plugin is **strictly read-only** — redeem available Claude or Codex resets directly from Orca's native bottom status bar.
 
+![Know when your Codex, Claude or Antigravity quota will run out, before it does.](assets/cover.png)
+
+**Know when your Codex, Claude or Antigravity quota will run out, before it does.**
+
 ## Preview
 
 ![Rate Limits & Resets preview](assets/preview.png)
