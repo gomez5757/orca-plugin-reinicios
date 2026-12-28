@@ -209,13 +209,17 @@ const previewKey = 'quota-preview-v1'
 
 export function previewCards(rows, now) {
   const ids = ['codex', 'claude', 'antigravity']
-  if (!Array.isArray(rows) || rows.length !== ids.length || rows.some((c, i) =>
-    c?.id !== ids[i] || c.managed || !Array.isArray(c.windows) || !c.windows.length ||
-    c.windows.some(w => !Number.isFinite(w?.at) || w.at > now || now - w.at > 20 * 60000 ||
-      (w.reset != null && (!Number.isFinite(w.reset) || w.reset <= now))))) return []
-  return rows.map(({ id, at, windows }) => ({
-    id, at, windows, ok: false, resets: { count: null, offers: [] },
-  }))
+  if (!Array.isArray(rows) || rows.length !== ids.length) return []
+  const result = ids.map((id, i) => {
+    const row = rows[i]
+    const windows = row?.id === id && !row.managed && Array.isArray(row.windows)
+      ? row.windows.filter(w => Number.isFinite(w?.at) && w.at <= now && now - w.at <= 1200000 &&
+        (w.reset == null || (Number.isFinite(w.reset) && w.reset > now)))
+      : []
+    return { id, at: windows.length ? Math.min(...windows.map(w => w.at)) : 0,
+      windows, ok: false, resets: { count: null, offers: [] } }
+  })
+  return result.some(c => c.windows.length) ? result : []
 }
 
 export default async function activate(orca) {
@@ -253,10 +257,11 @@ export default async function activate(orca) {
     if (nextLocales) refreshLocale(languageSetting, nextLocales)
     for (let pass = 0; ; pass++) {
       const now = Date.now()
-      const joined = force && pending
-      if (joined) await joined.catch(() => {})
+      if (force) {
+        while (pending && !signal.aborted) await pending.catch(() => {})
+        if (signal.aborted) throw new Error("Cancelled")
+      }
       if (
-        !joined &&
         !pending &&
         (force || now >= retryAt) &&
         (!seen || force || now < full.at || now - full.at >= 9000)
@@ -268,13 +273,16 @@ export default async function activate(orca) {
       if (!full.data && pending) await pending
       if (!full.data) throw new Error(currentLoadErrorText())
       const cards = view()
-      if (!joined && !pending && !retryAt && !signal.aborted) {
+      if (!pending && !retryAt && !signal.aborted) {
         const due = cards.filter((c) => refreshDue(c, attempted.get(c.id) || 0, Date.now()))
         const next = due.sort((a, b) => (attempted.get(a.id) || 0) - (attempted.get(b.id) || 0))[0]
         if (force) {
           // A manual refresh must not override a provider's Retry-After, while still updating the others.
           const targets = manualTargets(cards, attempted, Date.now())
-          for (const target of targets) await loadSnapshot(target).catch(() => {})
+          for (const target of targets) {
+            if (signal.aborted) break
+            await loadSnapshot(target).catch(() => {})
+          }
         } else if (next) {
           // Keep the panel responsive while the provider catches up.
           void loadSnapshot(next.id).catch(() => {})

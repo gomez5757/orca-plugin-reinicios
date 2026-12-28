@@ -173,8 +173,8 @@ assert.deepEqual(previewCards(localRows, now + 21 * 60000), [])
 assert.deepEqual(previewCards(localRows, now - 1), [])
 assert.deepEqual(previewCards(localRows.slice(1), now), [])
 localRows[1].managed = true
-assert.deepEqual(previewCards(localRows, now), [])
+assert.deepEqual(previewCards(localRows, now).map(c => c.windows.length), [1, 0, 1])
 localRows[1].managed = false
 localRows[0].windows[0].reset = now
-assert.deepEqual(previewCards(localRows, now), [])
+assert.deepEqual(previewCards(localRows, now).map(c => c.windows.length), [0, 1, 1])
 console.log('OK')

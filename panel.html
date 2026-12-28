@@ -640,7 +640,7 @@ async function read(force, immediate = false) {
     if (current !== generation) return
     generation++
     finishRead(true, tr('errTimedOut'))
-  }, 45000)
+  }, force ? 105000 : 45000)
   try {
     const seen = immediate || failed ? null : tag
     if (!cards && !force) {
@@ -660,7 +660,7 @@ async function read(force, immediate = false) {
     const r = await orca.plugin.request(
       'read',
       { seen, force, locale: currentLocale, locales: clientLocales() },
-      { timeoutMs: 40000 },
+      { timeoutMs: force ? 100000 : 40000 },
     )
     if (current !== generation) return
     if (!Array.isArray(r?.cards) || !r.tag || !Object.keys(NAMES).every((id) =>
